@@ -37,7 +37,18 @@ public enum BZWParser {
         guard position.count >= 2, size.count >= 2 else { return }
         let height = values["height"]?.first ?? size.dropFirst(2).first ?? 20
         let halfSize = Vector2(x: max(1, size[0] / 2), y: max(1, size[1] / 2))
-        obstacles.append(Obstacle(id: "\(block)-\(objectIndex)", center: Vector2(x: position[0], y: position[1]), halfSize: halfSize, height: height))
+        let shape = ObstacleShape(rawValue: block) ?? .box
+        let rotation = (values["rotation"]?.first ?? 0) * .pi / 180
+        obstacles.append(
+          Obstacle(
+            id: "\(block)-\(objectIndex)",
+            center: Vector2(x: position[0], y: position[1]),
+            halfSize: halfSize,
+            height: height,
+            shape: shape,
+            rotation: rotation
+          )
+        )
         objectIndex += 1
       case "base":
         guard let color, position.count >= 2, size.count >= 2 else { return }
@@ -70,7 +81,7 @@ public enum BZWParser {
       }
       guard block != nil else { continue }
       switch keyword {
-      case "size", "position", "height":
+      case "size", "position", "height", "rotation":
         values[keyword] = try numberList(line[...], at: lineNumber)
       case "color":
         guard let name = line.split(separator: " ").dropFirst().first, let parsed = Team(rawValue: String(name).lowercased()) else {

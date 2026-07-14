@@ -97,30 +97,67 @@ public enum FlagKind: String, CaseIterable, Codable, Sendable {
   }
 }
 
+public enum ObstacleShape: String, Codable, CaseIterable, Sendable {
+  case box
+  case pyramid
+  case wall
+}
+
 public struct Obstacle: Codable, Hashable, Sendable, Identifiable {
   public let id: String
   public let center: Vector2
   public let halfSize: Vector2
   public let height: Double
+  public let shape: ObstacleShape
+  public let rotation: Double
 
-  public init(id: String, center: Vector2, halfSize: Vector2, height: Double) {
+  public init(
+    id: String,
+    center: Vector2,
+    halfSize: Vector2,
+    height: Double,
+    shape: ObstacleShape = .box,
+    rotation: Double = 0
+  ) {
     self.id = id
     self.center = center
     self.halfSize = halfSize
     self.height = height
+    self.shape = shape
+    self.rotation = rotation
   }
 
   public func contains(_ point: Vector2, radius: Double = 0) -> Bool {
-    abs(point.x - center.x) <= halfSize.x + radius && abs(point.y - center.y) <= halfSize.y + radius
+    let local = localCoordinates(for: point)
+    return abs(local.x) <= halfSize.x + radius && abs(local.y) <= halfSize.y + radius
   }
 
   public func reflectionNormal(at point: Vector2) -> Vector2 {
-    let horizontalPenetration = halfSize.x - abs(point.x - center.x)
-    let verticalPenetration = halfSize.y - abs(point.y - center.y)
+    let local = localCoordinates(for: point)
+    let horizontalPenetration = halfSize.x - abs(local.x)
+    let verticalPenetration = halfSize.y - abs(local.y)
+    let localNormal: Vector2
     if horizontalPenetration <= verticalPenetration {
-      return Vector2(x: point.x < center.x ? -1 : 1, y: 0)
+      localNormal = Vector2(x: local.x < 0 ? -1 : 1, y: 0)
+    } else {
+      localNormal = Vector2(x: 0, y: local.y < 0 ? -1 : 1)
     }
-    return Vector2(x: 0, y: point.y < center.y ? -1 : 1)
+    let cosine = cos(rotation)
+    let sine = sin(rotation)
+    return Vector2(
+      x: localNormal.x * cosine - localNormal.y * sine,
+      y: localNormal.x * sine + localNormal.y * cosine
+    )
+  }
+
+  private func localCoordinates(for point: Vector2) -> Vector2 {
+    let relative = point - center
+    let cosine = cos(rotation)
+    let sine = sin(rotation)
+    return Vector2(
+      x: relative.x * cosine + relative.y * sine,
+      y: -relative.x * sine + relative.y * cosine
+    )
   }
 }
 
@@ -200,12 +237,12 @@ public struct BZWorld: Codable, Hashable, Sendable {
     size: 800,
     obstacles: [
       Obstacle(id: "center", center: .zero, halfSize: Vector2(x: 45, y: 45), height: 40),
-      Obstacle(id: "northwest", center: Vector2(x: -190, y: 175), halfSize: Vector2(x: 35, y: 25), height: 30),
+      Obstacle(id: "northwest", center: Vector2(x: -190, y: 175), halfSize: Vector2(x: 35, y: 25), height: 30, shape: .pyramid, rotation: .pi / 8),
       Obstacle(id: "northeast", center: Vector2(x: 190, y: 175), halfSize: Vector2(x: 35, y: 25), height: 30),
-      Obstacle(id: "southwest", center: Vector2(x: -190, y: -175), halfSize: Vector2(x: 35, y: 25), height: 30),
+      Obstacle(id: "southwest", center: Vector2(x: -190, y: -175), halfSize: Vector2(x: 35, y: 25), height: 30, shape: .pyramid, rotation: -.pi / 8),
       Obstacle(id: "southeast", center: Vector2(x: 190, y: -175), halfSize: Vector2(x: 35, y: 25), height: 30),
-      Obstacle(id: "north-lane", center: Vector2(x: 0, y: 220), halfSize: Vector2(x: 80, y: 12), height: 20),
-      Obstacle(id: "south-lane", center: Vector2(x: 0, y: -220), halfSize: Vector2(x: 80, y: 12), height: 20),
+      Obstacle(id: "north-lane", center: Vector2(x: 0, y: 220), halfSize: Vector2(x: 80, y: 12), height: 20, shape: .wall),
+      Obstacle(id: "south-lane", center: Vector2(x: 0, y: -220), halfSize: Vector2(x: 80, y: 12), height: 20, shape: .wall),
     ],
     bases: [
       TeamBase(team: .red, center: Vector2(x: -325, y: -325), halfSize: Vector2(x: 45, y: 45)),

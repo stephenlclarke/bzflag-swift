@@ -14,7 +14,7 @@
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
 
-`bzflag-swift` is an independent native macOS SwiftUI implementation of BZFlag: a multiplayer 3D capture-the-flag tank game. It includes a playable local arena with first-person and radar views, tank movement, jumping, shots and reloads, Ricochet, Rapid Fire, flags, captures, teleporters, bots, and BZW world import. It does not package, link, or archive the upstream source.
+`bzflag-swift` is an independent native macOS Swift implementation of BZFlag: a multiplayer 3D capture-the-flag tank game. Its playfield is a real SceneKit 3D scene with a first-person camera, classic-style HUD and radar, low-poly tanks, boxes, pyramids, bases, teleporters, flags, shots, and lighting. It does not package, link, or archive upstream source or assets.
 
 The project’s north star is faithful BZFlag behaviour and network interoperability. That is an engineering target—not a claim that every historical or current BZFlag feature is already complete. The current interoperability boundary and next work are explicit in [COMPATIBILITY.md](COMPATIBILITY.md).
 
@@ -31,7 +31,7 @@ swift test
 ./script/build_and_run.sh
 ```
 
-When the BZFlag Swift window is active, keyboard controls are captured directly by the gameplay window:
+When the BZFlag Swift arena is active, the simulation samples held movement keys at the game tick rate. Text fields retain normal typing behaviour:
 
 - `W` / `S` — drive forward / backward
 - `A` / `D` — turn left / right
@@ -48,7 +48,7 @@ The repository has a scheduled GitHub Actions job as well as an on-push gate. It
 2. the complete current TCP message-code set;
 3. handshake plus `MsgEnter` acceptance by a freshly built upstream `bzfs` server.
 
-The final step runs `BZFlagProtocolProbe` against the server from that exact upstream checkout. Therefore a wire-level change in the upstream release breaks the compatibility workflow rather than silently weakening this implementation.
+The final step runs `BZFlagProtocolProbe` against the server from that exact upstream checkout. The Swift client also decodes the upstream `MsgAddPlayer` roster layout and full/compact player-update frames before applying remote tank state to its scene. Therefore a wire-level change in the upstream release breaks the compatibility workflow rather than silently weakening this implementation.
 
 Run the static portion locally:
 

@@ -18,7 +18,10 @@ let package = Package(
     .executableTarget(
       name: "BZFlagSwiftApp",
       dependencies: ["BZFlagCore", "BZFlagNetwork"],
-      linkerSettings: [.linkedFramework("AppKit")]
+      linkerSettings: [
+        .linkedFramework("AppKit"),
+        .linkedFramework("SceneKit")
+      ]
     ),
     .executableTarget(
       name: "BZFlagProtocolProbe",

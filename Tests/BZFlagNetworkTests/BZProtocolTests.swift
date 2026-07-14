@@ -72,3 +72,23 @@ import BZFlagCore
   let unrelated = try BZPacket(code: .alive)
   #expect(throws: BZProtocolError.invalidField("expected a player update packet")) { _ = try BZPlayerUpdate(packet: unrelated) }
 }
+
+@Test func addPlayerDecodesTheUpstreamRosterLayout() throws {
+  var writer = BZByteWriter()
+  writer.appendByte(7)
+  writer.appendUInt16(BZPlayerType.tank.rawValue)
+  writer.appendUInt16(UInt16(bitPattern: BZTeamColor.blue.rawValue))
+  writer.appendUInt16(12)
+  writer.appendUInt16(4)
+  writer.appendUInt16(1)
+  writer.appendFixedString("Remote", length: BZProtocol.callsignLength)
+  writer.appendFixedString("Swift client", length: BZProtocol.mottoLength)
+  let player = try BZPlayerAdd(packet: BZPacket(code: .addPlayer, payload: writer.data))
+
+  #expect(player.playerID == 7)
+  #expect(player.type == .tank)
+  #expect(player.team == .blue)
+  #expect(player.callsign == "Remote")
+  #expect(player.wins == 12)
+  #expect(player.losses == 4)
+}

@@ -251,6 +251,38 @@ public struct BZPlayerUpdate: Equatable, Sendable {
   }
 }
 
+public struct BZPlayerAdd: Equatable, Sendable {
+  public let playerID: UInt8
+  public let type: BZPlayerType
+  public let team: BZTeamColor
+  public let wins: UInt16
+  public let losses: UInt16
+  public let teamKills: UInt16
+  public let callsign: String
+  public let motto: String
+
+  public init(packet: BZPacket) throws {
+    guard packet.code == BZMessageCode.addPlayer.rawValue else {
+      throw BZProtocolError.invalidField("expected an add-player packet")
+    }
+    var reader = BZByteReader(data: packet.payload)
+    playerID = try reader.readByte()
+    guard let parsedType = BZPlayerType(rawValue: try reader.readUInt16()) else {
+      throw BZProtocolError.invalidField("unknown player type")
+    }
+    type = parsedType
+    guard let parsedTeam = BZTeamColor(rawValue: Int16(bitPattern: try reader.readUInt16())) else {
+      throw BZProtocolError.invalidField("unknown player team")
+    }
+    team = parsedTeam
+    wins = try reader.readUInt16()
+    losses = try reader.readUInt16()
+    teamKills = try reader.readUInt16()
+    callsign = try reader.readFixedString(length: BZProtocol.callsignLength)
+    motto = try reader.readFixedString(length: BZProtocol.mottoLength)
+  }
+}
+
 struct BZByteWriter {
   var data = Data()
 
@@ -286,6 +318,12 @@ struct BZByteReader {
   }
   mutating func readInt32() throws -> Int32 { Int32(bitPattern: try readUInt32()) }
   mutating func readFloat() throws -> Float { Float(bitPattern: try readUInt32()) }
+  mutating func readFixedString(length: Int) throws -> String {
+    try require(length)
+    let value = data.subdata(in: offset..<(offset + length))
+    offset += length
+    return String(decoding: value.prefix { $0 != 0 }, as: UTF8.self)
+  }
 
   private func require(_ count: Int) throws {
     guard offset + count <= data.count else { throw BZProtocolError.truncatedPacket }

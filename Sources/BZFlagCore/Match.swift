@@ -105,6 +105,22 @@ public enum GameCommand: Equatable, Sendable {
   case reset
 }
 
+public struct TankInput: Equatable, Sendable {
+  public var forward: Bool
+  public var backward: Bool
+  public var turnLeft: Bool
+  public var turnRight: Bool
+
+  public init(forward: Bool = false, backward: Bool = false, turnLeft: Bool = false, turnRight: Bool = false) {
+    self.forward = forward
+    self.backward = backward
+    self.turnLeft = turnLeft
+    self.turnRight = turnRight
+  }
+
+  public static let idle = TankInput()
+}
+
 public struct BZFlagMatch: Sendable {
   public var world: BZWorld
   public var mode: MatchMode
@@ -165,8 +181,8 @@ public struct BZFlagMatch: Sendable {
     switch command {
     case .moveForward: return move(localPlayerID, distance: Tank.movementSpeed * 0.12)
     case .moveBackward: return move(localPlayerID, distance: -Tank.movementSpeed * 0.12)
-    case .turnLeft: turn(localPlayerID, direction: -1); return true
-    case .turnRight: turn(localPlayerID, direction: 1); return true
+    case .turnLeft: turn(localPlayerID, direction: -1, duration: 0.12); return true
+    case .turnRight: turn(localPlayerID, direction: 1, duration: 0.12); return true
     case .fire: return fire(localPlayerID) == .fired
     case .jump: return jump(localPlayerID)
     case .dropFlag: return dropFlag(localPlayerID)
@@ -191,10 +207,10 @@ public struct BZFlagMatch: Sendable {
     return true
   }
 
-  public mutating func turn(_ tankID: UUID, direction: Double) {
+  public mutating func turn(_ tankID: UUID, direction: Double, duration: Double = 0.12) {
     guard var tank = tanks[tankID], tank.isAlive else { return }
     let multiplier = heldFlag(for: tank)?.kind == .agility ? Tank.quickTurnMultiplier : 1
-    tank.heading = normalizedAngle(tank.heading + direction * Tank.baseTurnRate * multiplier * 0.12)
+    tank.heading = normalizedAngle(tank.heading + direction * Tank.baseTurnRate * multiplier * duration)
     tanks[tankID] = tank
     if tankID == localPlayerID { lastEvent = direction < 0 ? "Turning left." : "Turning right." }
   }
@@ -241,9 +257,10 @@ public struct BZFlagMatch: Sendable {
     return true
   }
 
-  public mutating func step(by delta: Double) {
+  public mutating func step(by delta: Double, input: TankInput = .idle) {
     precondition(delta >= 0)
     elapsed += delta
+    applyLocalInput(input, by: delta)
     updateTanks(by: delta)
     updateBots(by: delta)
     updateProjectiles(by: delta)
@@ -261,6 +278,63 @@ public struct BZFlagMatch: Sendable {
   public mutating func removeTank(_ tankID: UUID) {
     guard tankID != localPlayerID else { return }
     tanks.removeValue(forKey: tankID)
+  }
+
+  public mutating func applyRemoteTankState(
+    id: UUID,
+    callsign: String,
+    team: Team = .rogue,
+    position: Vector2,
+    altitude: Double,
+    heading: Double,
+    isAlive: Bool
+  ) {
+    guard id != localPlayerID else { return }
+    var tank = tanks[id] ?? Tank(id: id, callsign: callsign, team: team, position: position)
+    tank.callsign = callsign
+    tank.team = team
+    tank.position = position
+    tank.altitude = max(0, altitude)
+    tank.heading = normalizedAngle(heading)
+    tank.isAlive = isAlive
+    tank.isBot = false
+    tanks[id] = tank
+  }
+
+  public mutating func configureLocalTank(callsign: String, team: Team, wins: Int, losses: Int) {
+    guard var tank = tanks[localPlayerID] else { return }
+    tank.callsign = callsign
+    tank.team = team
+    tank.wins = wins
+    tank.losses = losses
+    tanks[localPlayerID] = tank
+  }
+
+  public mutating func configureRemoteTank(id: UUID, callsign: String, team: Team, wins: Int, losses: Int) {
+    guard id != localPlayerID else { return }
+    var tank = tanks[id] ?? Tank(id: id, callsign: callsign, team: team, position: .zero)
+    tank.callsign = callsign
+    tank.team = team
+    tank.wins = wins
+    tank.losses = losses
+    tank.isBot = false
+    tanks[id] = tank
+  }
+
+  public mutating func removePracticeBots() {
+    tanks = tanks.filter { !$0.value.isBot }
+  }
+
+  private mutating func applyLocalInput(_ input: TankInput, by delta: Double) {
+    guard delta > 0 else { return }
+    let throttle = (input.forward ? 1.0 : 0) - (input.backward ? 1.0 : 0)
+    let turnDirection = (input.turnRight ? 1.0 : 0) - (input.turnLeft ? 1.0 : 0)
+    if turnDirection != 0 {
+      turn(localPlayerID, direction: turnDirection, duration: delta)
+    }
+    if throttle != 0 {
+      _ = move(localPlayerID, distance: throttle * Tank.movementSpeed * delta)
+    }
   }
 
   private mutating func updateTanks(by delta: Double) {

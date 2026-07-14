@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import BZFlagCore
@@ -16,6 +17,21 @@ import Testing
   #expect(world.canOccupy(.zero, altitude: 11))
   #expect(world.canOccupy(Vector2(x: 40, y: 40), altitude: 0))
   #expect(world.rayDistance(from: Vector2(x: -30, y: 0), in: Vector2(x: 1, y: 0)) == 25)
+}
+
+@Test func rotatedObstaclesPreserveTheirCollisionFootprint() {
+  let obstacle = Obstacle(
+    id: "rotated-wall",
+    center: .zero,
+    halfSize: Vector2(x: 4, y: 1),
+    height: 10,
+    shape: .wall,
+    rotation: .pi / 2
+  )
+
+  #expect(obstacle.contains(Vector2(x: 0, y: 3)))
+  #expect(!obstacle.contains(Vector2(x: 3, y: 0)))
+  #expect(obstacle.reflectionNormal(at: Vector2(x: 0, y: 4.2)).y > 0.9)
 }
 
 @Test func bzwParserImportsWorldBoxesBasesAndTeleporters() throws {
@@ -41,6 +57,27 @@ import Testing
   #expect(world.obstacles == [Obstacle(id: "box-0", center: Vector2(x: 20, y: -10), halfSize: Vector2(x: 5, y: 10), height: 8)])
   #expect(world.base(for: .red)?.center == Vector2(x: -70, y: -70))
   #expect(world.teleporters.first?.destinationID == 1)
+}
+
+@Test func bzwParserPreservesObstacleShapeAndRotation() throws {
+  let world = try BZWParser.parse("""
+  world
+    size 200
+  end
+  pyramid
+    position 30 20 0
+    size 20 10 12
+    rotation 45
+  end
+  wall
+    position -10 25 0
+    size 40 2 8
+  end
+  """)
+
+  #expect(world.obstacles.map(\.shape) == [.pyramid, .wall])
+  #expect(abs(world.obstacles[0].rotation - .pi / 4) < 0.001)
+  #expect(world.obstacles[1].height == 8)
 }
 
 @Test func parserRejectsInvalidWorldDefinitions() {
@@ -76,6 +113,16 @@ import Testing
   #expect(movedOverBuilding)
   match.step(by: 3)
   #expect(match.localTank.altitude == 0)
+}
+
+@Test func continuousInputAdvancesAtSimulationRate() {
+  let player = Tank(callsign: "Player", team: .red, position: .zero)
+  var match = BZFlagMatch(world: BZWorld(size: 200, obstacles: []), player: player, bots: 0, flags: [])
+
+  match.step(by: 1, input: TankInput(forward: true, turnRight: true))
+
+  #expect(abs(match.localTank.position.length - Tank.movementSpeed) < 0.001)
+  #expect(abs(match.localTank.heading - Tank.baseTurnRate) < 0.001)
 }
 
 @Test func flagsAreCollectedAndDropped() {
@@ -135,6 +182,27 @@ import Testing
   #expect(match.localTank.wins == 1)
   #expect(match.tanks[target.id]?.losses == 1)
   #expect(match.tanks[target.id]?.position != Vector2(x: 20, y: 0))
+}
+
+@Test func remoteTankStateCreatesAndUpdatesNetworkTank() {
+  let player = Tank(callsign: "Local", team: .red, position: .zero)
+  let remoteID = UUID()
+  var match = BZFlagMatch(world: BZWorld(size: 200, obstacles: []), player: player, bots: 0, flags: [])
+
+  match.applyRemoteTankState(
+    id: remoteID,
+    callsign: "Remote",
+    team: .blue,
+    position: Vector2(x: 12, y: -8),
+    altitude: 3,
+    heading: .pi / 2,
+    isAlive: true
+  )
+
+  #expect(match.tanks[remoteID]?.callsign == "Remote")
+  #expect(match.tanks[remoteID]?.team == .blue)
+  #expect(match.tanks[remoteID]?.position == Vector2(x: 12, y: -8))
+  #expect(match.tanks[remoteID]?.altitude == 3)
 }
 
 @Test func capturedTeamFlagsScoreAtTheHomeBase() {

@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+.scannerwork/
+dist/
+coverage.lcov
+coverage.xml
+__pycache__/
+.DS_Store

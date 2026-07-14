@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build, test, and check coverage
+        run: make coverage-check
+      - name: Install SonarScanner
+        run: brew install sonar-scanner
+      - name: Publish SonarQube analysis
+        if: ${{ secrets.SONAR_TOKEN != '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: make sonar-scan
+
+  protocol-compatibility:
+    runs-on: macos-15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve the newest upstream BZFlag release
+        id: upstream
+        run: echo "ref=$(python3 Tools/protocol/verify-upstream-protocol.py --print-latest-ref)" >> "$GITHUB_OUTPUT"
+      - name: Checkout current upstream release
+        run: git clone --depth 1 --branch "${{ steps.upstream.outputs.ref }}" https://github.com/BZFlag-Dev/bzflag.git "$RUNNER_TEMP/bzflag-upstream"
+      - name: Verify protocol constants and framing surface
+        run: python3 Tools/protocol/verify-upstream-protocol.py --source "$RUNNER_TEMP/bzflag-upstream" --ref "${{ steps.upstream.outputs.ref }}"
+      - name: Install upstream BZFS build dependencies
+        run: brew install autoconf automake libtool c-ares curl
+      - name: Build and launch current upstream BZFS
+        env:
+          BZFLAG_UPSTREAM: ${{ runner.temp }}/bzflag-upstream
+        run: |
+          set -euo pipefail
+          cd "$BZFLAG_UPSTREAM"
+          export CPPFLAGS="-I$(brew --prefix c-ares)/include -I$(brew --prefix curl)/include"
+          export LDFLAGS="-L$(brew --prefix c-ares)/lib -L$(brew --prefix curl)/lib"
+          ./autogen.sh
+          ./configure --disable-client --disable-bzadmin
+          make -j2
+          src/bzfs/bzfs -p 55154 -worldsize 200 >"$RUNNER_TEMP/bzfs.log" 2>&1 &
+          echo $! >"$RUNNER_TEMP/bzfs.pid"
+          for _ in {1..30}; do nc -z 127.0.0.1 55154 && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/bzfs.log" >&2
+          exit 1
+      - name: Exercise the Swift client against the upstream server
+        run: swift run BZFlagProtocolProbe --host 127.0.0.1 --port 55154 --callsign SwiftParity
+      - name: Stop upstream BZFS
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/bzfs.pid" ]; then kill "$(cat "$RUNNER_TEMP/bzfs.pid")" || true; fi

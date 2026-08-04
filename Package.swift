@@ -8,6 +8,9 @@ let package = Package(
     .executable(name: "BZFlagSwift", targets: ["BZFlagSwiftApp"]),
     .executable(name: "BZFlagProtocolProbe", targets: ["BZFlagProtocolProbe"])
   ],
+  dependencies: [
+    .package(url: "https://github.com/swiftlang/swift-docc-plugin.git", from: "1.5.0")
+  ],
   targets: [
     .target(name: "BZFlagCore"),
     .target(

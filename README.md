@@ -1,6 +1,14 @@
 # BZFlag Swift
 
 <!-- markdownlint-disable MD013 -->
+<!-- markdownlint-disable MD033 -->
+<p>
+  <img align="left" hspace="20" src="docs/images/bzflag-swift-icon.png"
+    width="147" alt="BZFlag Swift project icon: a blue tank in a neon arena" />
+</p>
+<br clear="left" />
+<!-- markdownlint-enable MD033 -->
+
 [![CI](https://github.com/stephenlclarke/bzflag-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/stephenlclarke/bzflag-swift/actions/workflows/ci.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=bugs)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
@@ -55,6 +63,15 @@ Run the static portion locally:
 ```sh
 python3 Tools/protocol/verify-upstream-protocol.py --ref "$(python3 Tools/protocol/verify-upstream-protocol.py --print-latest-ref)"
 ```
+
+## Documentation
+
+The [DocC developer documentation][bzflag-docs] covers the world-model and
+network-protocol APIs independently of the SceneKit application shell.
+
+[bzflag-docs]: https://stephenlclarke.github.io/projects/bzflag-swift/
+
+Build the same static documentation locally with `make docs`.
 
 ## Quality workflow
 

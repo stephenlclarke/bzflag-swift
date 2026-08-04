@@ -1,26 +1,24 @@
 # BZFlag Swift
 
-<!-- markdownlint-disable MD013 -->
-<!-- markdownlint-disable MD033 -->
+<!-- markdownlint-disable MD013 MD033 -->
 <p>
-  <img align="left" hspace="20" src="docs/images/bzflag-swift-icon.png"
-    width="147" alt="BZFlag Swift project icon: a blue tank in a neon arena" />
+  <img align="left" hspace="20" src="docs/images/bzflag-swift-icon.png" width="147" alt="BZFlag Swift project icon: a blue tank in a neon arena" />
+  <a href="https://github.com/stephenlclarke/bzflag-swift/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/stephenlclarke/bzflag-swift/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/stephenlclarke/bzflag-swift/actions/workflows/codeql.yml?query=branch%3Amain"><img alt="CodeQL" src="https://github.com/stephenlclarke/bzflag-swift/actions/workflows/codeql.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/stephenlclarke/bzflag-swift/actions/workflows/docs.yml?query=branch%3Amain"><img alt="Documentation" src="https://github.com/stephenlclarke/bzflag-swift/actions/workflows/docs.yml/badge.svg?branch=main" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Quality Gate Status" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=alert_status" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Coverage" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=coverage" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Bugs" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=bugs" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Code Smells" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=code_smells" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Security Rating" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=security_rating" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Maintainability Rating" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=sqale_rating" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Duplicated Lines" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=duplicated_lines_density" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift"><img alt="Lines of Code" src="https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&amp;metric=ncloc" /></a>
+  <img alt="Repo Visitors" src="https://visitor-badge.laobi.icu/badge?page_id=stephenlclarke.bzflag-swift" />
 </p>
 <br clear="left" />
+<br>
 <!-- markdownlint-enable MD033 -->
-
-[![CI](https://github.com/stephenlclarke/bzflag-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/stephenlclarke/bzflag-swift/actions/workflows/ci.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=bugs)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=coverage)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_bzflag-swift&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_bzflag-swift)
 
 `bzflag-swift` is an independent native macOS Swift implementation of BZFlag: a multiplayer 3D capture-the-flag tank game. Its playfield is a real SceneKit 3D scene with a first-person camera, classic-style HUD and radar, low-poly tanks, boxes, pyramids, bases, teleporters, flags, shots, and lighting. It does not package, link, or archive upstream source or assets.
 
